@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Výběr kurýrní společnosti</title>
+    <style>
+        /* Základní reset a fonty */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Hlavní kontejner */
+        .container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: #e5e7eb;
+            margin-bottom: 25px;
+        }
+
+        /* Stylování Selectu */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            color: #4b5563;
+            background-color: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            appearance: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #9ca3af;
+        }
+
+        /* Kontejner pro tlačítka */
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* Společné styly tlačítek */
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Tlačítko se šipkou */
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        /* Tlačítko bez šipky (pro mapu v overlay) */
+        .btn-secondary {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .arrow-icon {
+            margin-left: 8px;
+            font-weight: bold;
+        }
+
+        /* Overlay (Překryv) pro iFramy map */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(4px);
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background-color: #fff;
+            width: 100%;
+            max-width: 650px; /* Mírně rozšířeno, aby se widgety Zásilkovny/GLS/DPD hezky vešly */
+            height: 85vh;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 15px;
+            background-color: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1.1rem;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #64748b;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        iframe {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Zvolit kurýrní společnost a najít výdejní místo</h1>
+        <hr>
+
+        <div class="form-group">
+            <select id="carrierSelect">
+                <option value="" disabled selected hidden>Kliknutím sem zvolte společnost</option>
+                <option value="Zásilkovna">Zásilkovna</option>
+                <option value="Balíkovna">Balíkovna</option>
+                <option value="Česká pošta">Česká pošta</option>
+                <option value="DPD">DPD</option>
+                <option value="PPL">PPL</option>
+                <option value="One by Allegro">One by Allegro</option>
+                <option value="GLS">GLS</option>
+                <option value="Alza">Alza</option>
+                <option value="Datart">Datart</option>
+            </select>
+            <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </div>
+
+        <div id="buttonsContainer" class="buttons-container">
+            </div>
+    </div>
+
+    <div class="overlay" id="mapOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Mapa výdejních míst</div>
+                <button class="close-btn" id="closeOverlayBtn">&times;</button>
+            </div>
+            <iframe 
+                id="mapIframe"
+                title="Výběr místa pro vyzvednutí zásilky" 
+                src="" 
+                allow="geolocation">
+            </iframe>
+        </div>
+    </div>
+
+    <script>
+        // Odkazy pro otevření v NOVÉM OKNĚ
+        const externalUrls = {
+            "Zásilkovna": "https://www.zasilkovna.cz/pobocky",
+            "Balíkovna": "https://www.balikovna.cz/cs/vyhledat-balikovnu",
+            "Česká pošta": "https://www.postaonline.cz/vyhledat-pobocku",
+            "DPD": "https://www.dpdgroup.com/cz/mydpd/parcel-shops",
+            "PPL": "https://www.ppl.cz/mapa-vydejnich-mist",
+            "One by Allegro": "https://onedelivery.cz/mapa-boxu-a-vydejnich-mist",
+            "GLS": "https://gls-group.com/CZ/cs/vydejni-mista-gls/",
+            "Alza": "https://www.alza.cz/seznam-prodejen-a-alzaboxu",
+            "Datart": "https://www.datart.cz/prodejny"
+        };
+
+        // Odkazy pro vložení DO IFRAMU uvnitř overlay
+        const iframeUrls = {
+            "Balíkovna": "https://b2c.cpost.cz/locations/?type=BALIKOVNY",
+            "Zásilkovna": "https://widget.packeta.com/v6/www/js/library.js", // Alternativně přímá responzivní verze widgetu
+            "DPD": "https://api.dpd.cz/widget/latest/index.html?hideCloseButton=true",
+            "GLS": "https://ps-maps.gls-czech.com/?find=1"
+        };
+
+        // Pokud Zásilkovna vyžaduje inicializační knihovnu, čisté embed URL mapy (vhodnější pro iframe bez JS wrapperu) vypadá takto:
+        iframeUrls["Zásilkovna"] = "https://widget.packeta.com/#/";
+
+        const selectElement = document.getElementById('carrierSelect');
+        const buttonsContainer = document.getElementById('buttonsContainer');
+        const overlay = document.getElementById('mapOverlay');
+        const closeBtn = document.getElementById('closeOverlayBtn');
+        const iframe = document.getElementById('mapIframe');
+        const modalTitle = document.getElementById('modalTitle');
+
+        selectElement.addEventListener('change', function() {
+            const selected = this.value;
+            buttonsContainer.innerHTML = ''; 
+
+            if (!selected) return;
+
+            // 1. První tlačítko (vždy se šipkou, otevírá externí odkaz)
+            const mainBtn = document.createElement('button');
+            mainBtn.className = 'btn-primary';
+            mainBtn.innerHTML = 'Zobrazte výdejní místa <span class="arrow-icon">&rarr;</span>';
+            mainBtn.onclick = function() {
+                window.open(externalUrls[selected], '_blank');
+            };
+            buttonsContainer.appendChild(mainBtn);
+
+            // 2. Druhé tlačítko (bez šipky, otevírá overlay) - pouze pro vybranou čtveřici
+            const allowedForIframe = ["Balíkovna", "Zásilkovna", "DPD", "GLS"];
+            
+            if (allowedForIframe.includes(selected)) {
+                const secondaryBtn = document.createElement('button');
+                secondaryBtn.className = 'btn-secondary';
+                secondaryBtn.innerText = 'Zobrazit výdejní místa';
+                secondaryBtn.onclick = function() {
+                    openMapModal(selected);
+                };
+                buttonsContainer.appendChild(secondaryBtn);
+            }
+        });
+
+        // Otevření modálního okna
+        function openMapModal(carrier) {
+            modalTitle.innerText = `Mapa výdejních míst - ${carrier}`;
+            iframe.src = iframeUrls[carrier];
+            overlay.classList.add('active');
+        }
+
+        // Zavření modálního okna
+        function closeModal() {
+            overlay.classList.remove('active');
+            iframe.src = ""; 
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+
+        overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
